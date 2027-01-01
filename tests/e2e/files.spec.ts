@@ -98,6 +98,32 @@ test("closing the window offers to save", async ({ app }) => {
   expect(fs.readFileSync(filename, "utf8")).toBe('{"a": 2}');
 });
 
+test("cancelling a window close keeps every unsaved edit", async ({ app }) => {
+  await app.open("one.json", '{"a": 1}');
+  await edit(app, "2");
+  await app.open("two.json", '{"b": 1}');
+  await edit(app, "3");
+  await app.answerMessages(1, 2);
+  await app.electron.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
+  await expect.poll(app.messages).toHaveLength(2);
+  await expect(app.page.getByRole("tab")).toHaveCount(2);
+  await expect(app.page.getByLabel("Unsaved changes")).toHaveCount(2);
+  await app.page.getByRole("tab", { name: "one.json" }).click();
+  await expect(app.row("a")).toContainText("2");
+});
+
+test("saving applies a value that is still being typed", async ({ app }) => {
+  const filename = await app.open("typing.json", '{"a": 1}');
+  await app.page.locator(".tree .value").first().dblclick();
+  await app.page.keyboard.type("42");
+  await app.answerMessages();
+  await Promise.all([app.command("save"), app.command("save"), app.command("save")]);
+  await expect(app.page.getByText("Saved typing.json")).toBeVisible();
+  await expect.poll(() => fs.readFileSync(filename, "utf8")).toBe('{"a": 42}');
+  await expect(app.page.getByLabel("Unsaved changes")).toHaveCount(0);
+  expect(await app.messages()).toEqual([]);
+});
+
 test("explains files it cannot open", async ({ app }) => {
   const { electron, page, folder } = app;
   const bad = path.join(folder, "latin1.json");

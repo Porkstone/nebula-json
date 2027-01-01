@@ -135,6 +135,11 @@ class Workspace {
 
   run(command: string) {
     if (document.querySelector("dialog[open]") && !["undo", "redo"].includes(command)) return;
+    // Leaving an inline edit applies it, so a shortcut never misses a value
+    // that is still being typed. Undo and redo act inside the field instead.
+    const focused = document.activeElement;
+    if (!["undo", "redo"].includes(command) && focused?.classList.contains("inline-edit"))
+      (focused as HTMLElement).blur();
     const actions: Record<string, () => unknown> = {
       new: () => this.newFile(),
       open: () => native.openFiles(),
@@ -260,8 +265,14 @@ class Workspace {
     if (this.closing) return;
     this.closing = true;
     try {
-      for (const tab of this.tabs.filter((item) => item.dirty))
-        if (!(await this.close(tab))) return native.finishClose(false);
+      // Nothing is discarded until every file has an answer, so cancelling
+      // part-way keeps all unsaved edits.
+      for (const tab of this.tabs.filter((item) => item.dirty)) {
+        this.activate(tab.key);
+        const answer = await native.askUnsaved(tab.name);
+        if (answer === "cancel" || (answer === "save" && !(await this.save(tab))))
+          return native.finishClose(false);
+      }
       native.finishClose(true);
     } finally {
       this.closing = false;

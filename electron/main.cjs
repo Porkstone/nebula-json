@@ -142,7 +142,15 @@ async function checkForOutsideChanges() {
   }
 }
 
-async function save({ id, text, force }) {
+/** Saves run one at a time, so a save never mistakes another for a conflict. */
+let saves = Promise.resolve();
+function save(request) {
+  const result = saves.then(() => writeOpenFile(request));
+  saves = result.catch(() => {});
+  return result;
+}
+
+async function writeOpenFile({ id, text, force }) {
   const file = openFiles.get(id);
   if (!file) return { error: "This file is no longer open." };
   try {
