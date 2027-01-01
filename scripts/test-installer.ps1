@@ -16,7 +16,10 @@ $process = Start-Process $installer -ArgumentList '/S', '/allusers' -Wait -PassT
 Assert ($process.ExitCode -eq 0) "Silent install failed: $($process.ExitCode)"
 $entry = Get-Entry
 Assert $entry 'The uninstall entry is missing.'
-$executable = Join-Path $env:ProgramFiles 'Nebula JSON/nebula-json.exe'
+Assert ($entry.UninstallString -match '^"([^"]+)"') 'The uninstall command is not quoted.'
+$uninstaller = $Matches[1]
+$executable = Join-Path (Split-Path $uninstaller) 'nebula-json.exe'
+Assert ($executable.StartsWith($env:ProgramFiles)) "Installed outside Program Files: $executable"
 Assert (Test-Path $executable) 'The installed executable is missing.'
 Assert (Test-Path (Join-Path ([Environment]::GetFolderPath('CommonPrograms')) 'Nebula JSON.lnk')) 'The Start menu shortcut is missing.'
 Assert ((Get-Item 'HKLM:/Software/Classes/.json/OpenWithProgids').Property -contains 'NebulaJSON.Document') 'The Open with entry is missing.'
@@ -26,7 +29,7 @@ $env:NEBULA_TEST_EXECUTABLE = $executable
 pnpm test:e2e
 Assert ($LASTEXITCODE -eq 0) 'End-to-end tests failed against the installed app.'
 
-$uninstaller = Join-Path $env:ProgramFiles 'Nebula JSON/Uninstall Nebula JSON.exe'
+Remove-Item Env:NEBULA_TEST_EXECUTABLE
 Start-Process $uninstaller -ArgumentList '/S' -Wait
 for ($i = 0; $i -lt 30 -and ((Get-Entry) -or (Test-Path $executable)); $i++) { Start-Sleep 1 }
 Assert (-not (Get-Entry)) 'The uninstall entry was left behind.'
