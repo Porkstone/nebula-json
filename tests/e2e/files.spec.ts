@@ -164,3 +164,10 @@ test("remembers appearance and view", async ({ start }) => {
   await expect.poll(background).toBe("rgb(4, 14, 18)");
   await expect(app.page.getByRole("button", { name: "Tree", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
+
+test("controls keep their names when a narrow window hides the labels", async ({ app }) => {
+  await app.electron.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(800, 600));
+  await expect(app.page.locator(".segmented span").first()).toBeHidden();
+  for (const name of ["New", "Open", "Save", "Save as", "Undo", "Redo", "Format", "Minify", "Tree", "Split", "Text", "System", "Light", "Dark"])
+    await expect(app.page.locator(".toolbar").getByRole("button", { name, exact: true })).toHaveCount(1);
+});

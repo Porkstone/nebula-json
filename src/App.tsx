@@ -98,7 +98,7 @@ export function App() {
         <div className="spacer" />
         <div className="segmented" role="group" aria-label="View">
           {VIEWS.map(([id, label, Icon, number]) => (
-            <button key={id} aria-pressed={view === id} title={`${label} (${mod}${number})`} onClick={() => workspace.setView(id)}>
+            <button key={id} aria-pressed={view === id} aria-label={label} title={`${label} (${mod}${number})`} onClick={() => workspace.setView(id)}>
               <Icon size={15} aria-hidden /> <span>{label}</span>
             </button>
           ))}
