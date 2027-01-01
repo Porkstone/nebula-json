@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<package xmlns="http://schemas.microsoft.com/packaging/2015/06/nuspec.xsd">
+  <metadata>
+    <id>nebula-json</id>
+    <version>1.0.0</version>
+    <title>Nebula JSON</title>
+    <authors>Porkstone</authors>
+    <owners>Porkstone</owners>
+    <copyright>Copyright (c) 2027 Porkstone</copyright>
+    <projectUrl>https://github.com/Porkstone/nebula-json</projectUrl>
+    <iconUrl>https://cdn.jsdelivr.net/gh/Porkstone/nebula-json@v1.0.0/build/icon.png</iconUrl>
+    <licenseUrl>https://github.com/Porkstone/nebula-json/blob/v1.0.0/LICENSE</licenseUrl>
+    <requireLicenseAcceptance>false</requireLicenseAcceptance>
+    <projectSourceUrl>https://github.com/Porkstone/nebula-json</projectSourceUrl>
+    <packageSourceUrl>https://github.com/Porkstone/nebula-json/tree/main/packaging/chocolatey</packageSourceUrl>
+    <docsUrl>https://github.com/Porkstone/nebula-json#readme</docsUrl>
+    <bugTrackerUrl>https://github.com/Porkstone/nebula-json/issues</bugTrackerUrl>
+    <releaseNotes>https://github.com/Porkstone/nebula-json/releases/tag/v1.0.0</releaseNotes>
+    <summary>View and edit JSON files as a tree or as text.</summary>
+    <description><![CDATA[
+Nebula JSON is a desktop app for viewing and editing JSON files as a tree, as text, or both side by side.
+
+## Features
+
+- Edit values, rename keys, and add, duplicate, reorder, sort or delete entries in the tree, with full undo.
+- Edit the text with syntax colours, folding, find and replace, and errors marked as you type.
+- Tree edits change only the characters they need to. Large integers, number spelling, key order, comments, formatting, encoding and line endings are kept.
+- Find any key or value, including inside collapsed branches.
+- Format, minify and re-indent documents.
+- Open several files in tabs, in light, dark or system appearance.
+
+## Notes
+
+- Requires 64-bit Windows 10 or later. Files can be up to 50 MB.
+- Adds an "Open with" entry for JSON files. Your default JSON app is not changed.
+- Works offline, with no account or telemetry.
+]]></description>
+    <tags>nebula-json json jsonc viewer editor tree formatter foss</tags>
+  </metadata>
+  <files>
+    <file src="tools\**" target="tools" />
+  </files>
+</package>

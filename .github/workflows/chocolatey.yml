@@ -1,0 +1,44 @@
+name: Chocolatey package
+on:
+  push:
+    branches: [main]
+    paths: ["packaging/chocolatey/**", ".github/workflows/chocolatey.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack
+        run: |
+          New-Item release -ItemType Directory | Out-Null
+          choco pack packaging/chocolatey/nebula-json.nuspec --output-directory release
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Install, launch and uninstall
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = ([xml](Get-Content packaging/chocolatey/nebula-json.nuspec)).package.metadata.version
+          choco install nebula-json --version $version --source "$PWD/release" --yes --no-progress
+          if ($LASTEXITCODE) { throw 'Install failed' }
+          $entry = Get-ItemProperty 'HKLM:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*' | Where-Object DisplayName -like 'Nebula JSON*'
+          $executable = Join-Path (Split-Path ($entry.UninstallString -split '"')[1]) 'nebula-json.exe'
+          if ((Get-Item $executable).VersionInfo.ProductVersion -notlike "$version*") { throw 'Wrong version installed' }
+          $app = Start-Process $executable -PassThru
+          Start-Sleep 8
+          if ($app.HasExited) { throw 'The installed app did not stay open' }
+          Get-Process nebula-json | Stop-Process -Force
+          Start-Sleep 2
+          choco uninstall nebula-json --yes
+          if ($LASTEXITCODE) { throw 'Uninstall failed' }
+          for ($i = 0; $i -lt 30 -and (Test-Path $executable); $i++) { Start-Sleep 1 }
+          if (Test-Path $executable) { throw 'The app was left behind' }
+          Write-Output 'PASS'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nupkg
+          path: release/*.nupkg
+          if-no-files-found: error
