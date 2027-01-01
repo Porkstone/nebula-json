@@ -1,0 +1,59 @@
+appId: com.porkstone.nebulajson
+productName: Nebula JSON
+copyright: Copyright © 2027 Porkstone
+directories:
+  output: release
+  buildResources: build
+# Vite bundles every library, so no node_modules are shipped.
+files:
+  - dist/**/*
+  - electron/**/*
+  - build/icon.png
+  - LICENSE
+  - package.json
+npmRebuild: false
+publish: null
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  executableName: nebula-json
+  icon: build/icon.png
+  artifactName: nebula-json-${version}-windows-${arch}.${ext}
+nsis:
+  # Adds "Open with" entries without taking over the default JSON app.
+  include: build/installer.nsh
+  oneClick: false
+  perMachine: true
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: false
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+mac:
+  target:
+    - dmg
+    - zip
+  category: public.app-category.developer-tools
+  icon: build/icon.png
+  artifactName: nebula-json-${version}-macos-${arch}.${ext}
+  # Ad-hoc signature: required for Apple silicon, but not notarised.
+  identity: "-"
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  fileAssociations:
+    - ext: [json, jsonc, geojson, webmanifest]
+      name: JSON document
+      role: Editor
+      rank: Alternate
+linux:
+  target:
+    - AppImage
+    - deb
+  executableName: nebula-json
+  category: Development
+  icon: build/icon.png
+  artifactName: nebula-json-${version}-linux-${arch}.${ext}
+  synopsis: View and edit JSON files as a tree or as text
+  mimeTypes:
+    - application/json
+    - application/geo+json

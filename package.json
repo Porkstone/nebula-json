@@ -1,0 +1,56 @@
+{
+  "name": "nebula-json",
+  "private": true,
+  "version": "1.0.0",
+  "description": "View and edit JSON files as a tree or as text, on Windows, macOS and Linux",
+  "author": {
+    "name": "Porkstone",
+    "email": "Porkstone@users.noreply.github.com"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/Porkstone/nebula-json",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Porkstone/nebula-json.git"
+  },
+  "type": "module",
+  "main": "electron/main.cjs",
+  "packageManager": "pnpm@11.15.1",
+  "scripts": {
+    "dev": "concurrently -k \"vite\" \"wait-on http://127.0.0.1:5173 && cross-env NEBULA_DEV_URL=http://127.0.0.1:5173 electron .\"",
+    "build": "tsc && vite build",
+    "start": "electron .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "icon": "electron scripts/make-icon.cjs",
+    "dist": "pnpm build && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-json": "^6.0.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/lint": "^6.9.8",
+    "@codemirror/search": "^6.7.3",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.5",
+    "@lezer/highlight": "^1.2.5",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "electron": "^44.13.4",
+    "electron-builder": "^26.18.0",
+    "jsonc-parser": "^3.3.1",
+    "lucide-react": "^1.98.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wait-on": "^9.5.1"
+  }
+}
